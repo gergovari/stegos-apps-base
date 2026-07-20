@@ -1,0 +1,32 @@
+name: nginx-proxy
+version: "0.1"
+
+description: "Reverse proxy based on the nginx-proxy Docker image."
+
+config_schema:
+  type: object
+  required:
+    - http_port
+    - https_port
+  properties:
+    http_port:
+      type: integer
+      description: "The port where HTTP requests will be listened to on."
+      default: 80
+      minimum: 0
+      maximum: 65535
+    https_port:
+      type: integer
+      description: "The port where HTTPS requests will be listened to on."
+      default: 443
+      minimum: 0
+      maximum: 65535
+
+deployers:
+  docker-compose:
+    templates:
+      - src: templates/docker_compose.yml.j2
+        dest: ./docker_compose.yml
+
+provides:
+  - reverse-proxy

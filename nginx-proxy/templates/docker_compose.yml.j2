@@ -1,0 +1,57 @@
+services:
+  nginx:
+    image: nginx:1.31.2-alpine
+    container_name: nginx
+    ports:
+      - "{{ config.http_port }}:80"
+      - "{{ config.https_port }}:443"
+    volumes:
+      - ./network_internal.conf:/etc/nginx/network_internal.conf:ro
+      - ./nginx/conf/:/etc/nginx/conf.d
+      - ./nginx/vhost/:/etc/nginx/vhost.d
+      - ./nginx/html/:/usr/share/nginx/html                         
+      - ./certs/:/etc/nginx/certs:ro
+    labels:                                                         
+      - "com.github.nginx-proxy.nginx=true"
+    restart: unless-stopped                                       
+    networks:
+      - proxy
+
+  docker-gen:                                                     
+    image: nginxproxy/docker-gen:0.16.6-debian
+    command: -notify-sighup nginx -watch /etc/docker-gen/templates/nginx.tmpl /etc/nginx/conf.d/default.conf
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      - ./nginx.tmpl:/etc/docker-gen/templates/nginx.tmpl
+      - ./nginx/conf/:/etc/nginx/conf.d
+      - ./nginx/vhost/:/etc/nginx/vhost.d
+      - ./nginx/html/:/usr/share/nginx/html
+      - ./certs/:/etc/nginx/certs:ro
+    labels:
+      - "com.github.nginx-proxy.docker-gen=true"
+    restart: unless-stopped
+    networks:
+      - proxy
+
+  acme-companion:
+    image: nginxproxy/acme-companion:2.6.3
+    environment:
+      - DEFAULT_EMAIL=master@{{ global.base_domain }}
+      - TZ={{ global.timezone }}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./acme:/etc/acme.sh
+      - ./nginx/conf/:/etc/nginx/conf.d
+      - ./nginx/vhost/:/etc/nginx/vhost.d
+      - ./nginx/html/:/usr/share/nginx/html
+      - ./certs/:/etc/nginx/certs:rw
+    depends_on:
+      - nginx
+    restart: unless-stopped
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: proxy
+    driver: bridge
