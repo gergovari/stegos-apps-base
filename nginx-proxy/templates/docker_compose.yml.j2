@@ -36,8 +36,8 @@ services:
   acme-companion:
     image: nginxproxy/acme-companion:2.6.3
     environment:
-      - DEFAULT_EMAIL=master@{{ global.base_domain }}
-      - TZ={{ global.timezone }}
+      - DEFAULT_EMAIL=master@{{ global_config.base_domain }}
+      - TZ={{ global_config.timezone }}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./acme:/etc/acme.sh

@@ -1,0 +1,22 @@
+name: whoami
+version: "0.1"
+
+description: "Simple web server based on containous/whoami that prints OS information and HTTP request details."
+
+capabilities:
+  consumes:
+    - reverse-proxy
+
+conditional_config_schema:
+  reverse-proxy:
+    properties:
+      subdomain:
+        type: string
+        description: "Subdomain for this instance (e.g. app1, testing)"
+    required: [subdomain]
+
+deployers:
+  docker-compose:
+    templates:
+      - src: docker-compose.yml.j2
+        dest: docker-compose.yml

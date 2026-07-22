@@ -1,4 +1,5 @@
 name: nginx-proxy
+singleton: true
 version: "0.1"
 
 description: "Reverse proxy based on the nginx-proxy Docker image."
@@ -26,7 +27,14 @@ deployers:
   docker-compose:
     templates:
       - src: templates/docker_compose.yml.j2
-        dest: ./docker_compose.yml
+        dest: ./docker-compose.yml
 
-provides:
-  - reverse-proxy
+capabilities:
+  provides:
+    - name: reverse-proxy
+      injectors:
+        docker-compose:
+          env:
+            VIRTUAL_HOST: "{{ consumer.exports.host }}"
+            VIRTUAL_PORT: "{{ consumer.exports.http_port }}"
+            LETSENCRYPT_HOST: "{{ consumer.exports.host }}"
