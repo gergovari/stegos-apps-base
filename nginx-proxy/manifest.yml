@@ -28,6 +28,9 @@ deployers:
     templates:
       - src: templates/docker_compose.yml.j2
         dest: ./docker-compose.yml
+    files:
+      - src: templates/nginx.tmpl
+        dest: ./nginx.tmpl
 
 capabilities:
   provides:
