@@ -6,7 +6,12 @@ services:
       - "{{ config.http_port }}:80"
       - "{{ config.https_port }}:443"
     volumes:
-      - ./network_internal.conf:/etc/nginx/network_internal.conf:ro
+      - type: bind
+        source: ./network_internal.conf
+        target: /etc/nginx/network_internal.conf
+        read_only: true
+        bind:
+          create_host_path: false
       - ./nginx/conf/:/etc/nginx/conf.d
       - ./nginx/vhost/:/etc/nginx/vhost.d
       - ./nginx/html/:/usr/share/nginx/html                         
@@ -22,7 +27,11 @@ services:
     command: -notify-sighup nginx -watch /etc/docker-gen/templates/nginx.tmpl /etc/nginx/conf.d/default.conf
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
-      - ./nginx.tmpl:/etc/docker-gen/templates/nginx.tmpl
+      - type: bind
+        source: ./nginx.tmpl
+        target: /etc/docker-gen/templates/nginx.tmpl
+        bind:
+          create_host_path: false
       - ./nginx/conf/:/etc/nginx/conf.d
       - ./nginx/vhost/:/etc/nginx/vhost.d
       - ./nginx/html/:/usr/share/nginx/html
