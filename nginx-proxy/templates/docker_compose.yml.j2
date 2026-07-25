@@ -16,7 +16,6 @@ services:
     restart: unless-stopped                                       
     networks:
       - proxy
-
   docker-gen:                                                     
     image: nginxproxy/docker-gen:0.16.6-debian
     command: -notify-sighup nginx -watch /etc/docker-gen/templates/nginx.tmpl /etc/nginx/conf.d/default.conf
@@ -50,6 +49,7 @@ services:
     restart: unless-stopped
     networks:
       - proxy
+
 
 networks:
   proxy:
