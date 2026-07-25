@@ -2,9 +2,9 @@ services:
   whoami:
     image: containous/whoami
     restart: unless-stopped
-    {% if injected_env %}
+    {%- if injected_env %}
     environment:
-      {% for k, v in injected_env.items() %}
+      {%- for k, v in injected_env.items() %}
       {{ k }}: "{{ v }}"
-      {% endfor %}
-    {% endif %}
+      {%- endfor %}
+    {%- endif %}

@@ -5,7 +5,10 @@ description: "Simple web server based on containous/whoami that prints OS inform
 
 capabilities:
   consumes:
-    - reverse-proxy
+    - name: reverse-proxy
+      exports:
+        host: "{{ config.subdomain }}.{{ global_config.base_domain }}"
+        http_port: 80
 
 conditional_config_schema:
   reverse-proxy:
