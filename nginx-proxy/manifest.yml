@@ -31,12 +31,16 @@ deployers:
     files:
       - src: templates/nginx.tmpl
         dest: ./nginx.tmpl
+      - src: templates/network_internal.conf
+        dest: ./network_internal.conf
 
 capabilities:
   provides:
     - name: reverse-proxy
       injectors:
         docker-compose:
+          networks:
+            - proxy
           env:
             VIRTUAL_HOST: "{{ consumer.exports.host }}"
             VIRTUAL_PORT: "{{ consumer.exports.http_port }}"
