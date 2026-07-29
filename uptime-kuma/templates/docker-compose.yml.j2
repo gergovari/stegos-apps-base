@@ -23,4 +23,4 @@ services:
       AUTOKUMA__KUMA__CALL_TIMEOUT: "120"
       AUTOKUMA__KUMA__CONNECT_TIMEOUT: "120"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - {{ stegos.docker_sock }}:/var/run/docker.sock:ro
