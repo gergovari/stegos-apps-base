@@ -39,34 +39,38 @@ seed_admin() {
         echo "[init-kuma] WARNING: Failed to generate bcrypt hash. Skipping seed."
         echo "[init-kuma] You will need to set up the admin account manually via the web UI."
     else
-        # If the DB doesn't exist yet, Kuma will create the schema on first boot.
-        # We insert after the schema is created by letting Kuma start briefly,
-        # but since we need the user before Kuma serves, we use a different approach:
-        # Create a minimal schema if the DB doesn't exist.
-        if [ ! -f "$DB_PATH" ]; then
-            sqlite3 "$DB_PATH" "CREATE TABLE IF NOT EXISTS user (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username VARCHAR(255) NOT NULL UNIQUE,
-                password VARCHAR(255),
-                active BOOLEAN DEFAULT 1,
-                timezone VARCHAR(150) DEFAULT 'UTC',
-                twofa_status BOOLEAN DEFAULT 0,
-                twofa_secret VARCHAR(64)
-            );"
-        fi
-
         sqlite3 "$DB_PATH" "INSERT OR IGNORE INTO user (username, password, active)
             VALUES ('${KUMA_USER}', '${HASH}', 1);"
-
         echo "[init-kuma] Admin user '${KUMA_USER}' seeded successfully."
     fi
 }
 
+# Start Kuma in the background so it can create its own DB schema.
+node /app/server/server.js "$@" &
+KUMA_PID=$!
+
 if needs_seed; then
-    seed_admin
+    echo "[init-kuma] Waiting for Kuma to initialize the database schema..."
+    # Poll until the user table exists
+    while ! sqlite3 "$DB_PATH" "SELECT 1 FROM user LIMIT 1;" >/dev/null 2>&1; do
+        sleep 1
+        # If kuma crashed, don't loop forever
+        if ! kill -0 $KUMA_PID 2>/dev/null; then
+            echo "[init-kuma] Kuma died before schema was created."
+            exit 1
+        fi
+    done
+
+    # Re-check count just in case
+    count=$(sqlite3 "$DB_PATH" "SELECT count(*) FROM user;" 2>/dev/null || echo "0")
+    if [ "$count" -eq 0 ]; then
+        seed_admin
+    else
+        echo "[init-kuma] Admin user already exists. Skipping seed."
+    fi
 else
     echo "[init-kuma] Admin user already exists. Skipping seed."
 fi
 
-# Hand off to the original entrypoint.
-exec node /app/server/server.js "$@"
+# Wait for the background Kuma process to exit.
+wait $KUMA_PID
