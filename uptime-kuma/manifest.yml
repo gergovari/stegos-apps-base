@@ -1,0 +1,47 @@
+name: uptime-kuma
+singleton: true
+version: "0.1"
+
+description: "Uptime monitoring with Uptime Kuma and AutoKuma auto-discovery."
+
+secrets:
+  kuma_user:
+    type: username
+    length: 12
+  kuma_pass:
+    type: password
+    length: 24
+
+capabilities:
+  consumes:
+    - name: reverse-proxy
+      target_services: [uptime-kuma]
+      exports:
+        subdomain: "{{ config.subdomain }}"
+        http_port: 3001
+
+  provides:
+    - name: uptime-monitoring
+      injectors:
+        docker-compose:
+          labels:
+            kuma.{{ consumer.instance_name }}.http.name: "{{ consumer.exports.monitor_name }}"
+            kuma.{{ consumer.instance_name }}.http.url: "{{ consumer.exports.monitor_url }}"
+
+conditional_config_schema:
+  reverse-proxy:
+    properties:
+      subdomain:
+        type: string
+        description: "Subdomain for the Uptime Kuma dashboard (e.g. status)"
+        default: "status"
+    required: [subdomain]
+
+deployers:
+  docker-compose:
+    templates:
+      - src: templates/docker-compose.yml.j2
+        dest: docker-compose.yml
+    files:
+      - src: templates/init-kuma.sh
+        dest: init-kuma.sh

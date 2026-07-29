@@ -7,8 +7,13 @@ capabilities:
   consumes:
     - name: reverse-proxy
       exports:
-        host: "{{ config.subdomain }}.{{ global_config.base_domain }}"
+        subdomain: "{{ config.subdomain }}"
         http_port: 80
+    - name: uptime-monitoring
+      target_services: [whoami]
+      exports:
+        monitor_name: "Whoami ({{ config.subdomain }})"
+        monitor_url: "https://{{ config.subdomain }}.{{ global_config.base_domain }}"
 
 conditional_config_schema:
   reverse-proxy:

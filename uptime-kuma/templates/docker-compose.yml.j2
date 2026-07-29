@@ -1,0 +1,26 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.2.1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+      - ./init-kuma.sh:/app/init-kuma.sh:ro
+    entrypoint: ["/bin/sh", "/app/init-kuma.sh"]
+    environment:
+      KUMA_ADMIN_USER: "{{ config.kuma_user }}"
+      KUMA_ADMIN_PASS: "{{ config.kuma_pass }}"
+
+  autokuma:
+    image: ghcr.io/bigboot/autokuma:v2.0.0
+    restart: unless-stopped
+    depends_on:
+      - uptime-kuma
+    environment:
+      AUTOKUMA__KUMA__URL: "http://uptime-kuma:3001"
+      AUTOKUMA__KUMA__USERNAME: "{{ config.kuma_user }}"
+      AUTOKUMA__KUMA__PASSWORD: "{{ config.kuma_pass }}"
+      AUTOKUMA__KUMA__CALL_TIMEOUT: "120"
+      AUTOKUMA__KUMA__CONNECT_TIMEOUT: "120"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

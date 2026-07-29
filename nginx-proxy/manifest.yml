@@ -42,6 +42,6 @@ capabilities:
           networks:
             - proxy
           env:
-            VIRTUAL_HOST: "{{ consumer.exports.host }}"
+            VIRTUAL_HOST: "{{ consumer.exports.subdomain }}.{{ global_config.base_domain }}"
             VIRTUAL_PORT: "{{ consumer.exports.http_port }}"
-            LETSENCRYPT_HOST: "{{ consumer.exports.host }}"
+            LETSENCRYPT_HOST: "{{ consumer.exports.subdomain }}.{{ global_config.base_domain }}"
