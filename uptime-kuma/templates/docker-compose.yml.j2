@@ -12,7 +12,7 @@ services:
       KUMA_ADMIN_PASS: "{{ config.kuma_pass }}"
 
   autokuma:
-    image: ghcr.io/bigboot/autokuma:v2.0.0
+    image: ghcr.io/bigboot/autokuma:2.0.0
     restart: unless-stopped
     depends_on:
       - uptime-kuma
