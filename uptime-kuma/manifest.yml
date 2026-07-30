@@ -15,6 +15,7 @@ secrets:
 capabilities:
   consumes:
     - name: reverse-proxy
+      wait_for_start: false
       target_services: [uptime-kuma]
       exports:
         subdomain: "{{ config.subdomain }}"

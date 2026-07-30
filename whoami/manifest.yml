@@ -6,10 +6,12 @@ description: "Simple web server based on containous/whoami that prints OS inform
 capabilities:
   consumes:
     - name: reverse-proxy
+      wait_for_start: false
       exports:
         subdomain: "{{ config.subdomain }}"
         http_port: 80
     - name: uptime-monitoring
+      wait_for_start: false
       target_services: [whoami]
       exports:
         monitor_name: "Whoami ({{ config.subdomain }})"
