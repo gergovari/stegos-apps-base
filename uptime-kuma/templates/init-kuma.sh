@@ -51,7 +51,8 @@ seed_admin() {
 }
 
 # Start Kuma in the background so it can create its own DB schema.
-node /app/server/server.js "$@" &
+export UPTIME_KUMA_DB_TYPE=sqlite
+cd /app && node server/server.js "$@" &
 KUMA_PID=$!
 
 if needs_seed; then

@@ -8,6 +8,7 @@ services:
       - ./init-kuma.sh:/app/init-kuma.sh:ro
     entrypoint: ["/bin/sh", "/app/init-kuma.sh"]
     environment:
+      UPTIME_KUMA_DB_TYPE: sqlite
       KUMA_ADMIN_USER: "{{ config.kuma_user }}"
       KUMA_ADMIN_PASS: "{{ config.kuma_pass }}"
 
