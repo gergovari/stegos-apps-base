@@ -16,6 +16,11 @@ KUMA_PASS="${KUMA_ADMIN_PASS}"
 # Wait briefly for the data directory to be ready.
 mkdir -p /app/data
 
+# Pre-seed db-config.json for Uptime Kuma v2 so it skips DB setup wizard
+if [ ! -f "/app/data/db-config.json" ]; then
+    echo '{"type": "sqlite"}' > /app/data/db-config.json
+fi
+
 needs_seed() {
     if [ ! -f "$DB_PATH" ]; then
         return 0
