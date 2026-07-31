@@ -52,7 +52,7 @@ KUMA_PID=$!
 if needs_seed; then
     echo "[init-kuma] Waiting for Kuma to initialize the database schema..."
     # Poll until the user table exists
-    while ! sqlite3 "$DB_PATH" "SELECT 1 FROM user LIMIT 1;" >/dev/null 2>&1; do
+    while [ ! -f "$DB_PATH" ] || ! sqlite3 "$DB_PATH" "SELECT 1 FROM user LIMIT 1;" >/dev/null 2>&1; do
         sleep 1
         # If kuma crashed, don't loop forever
         if ! kill -0 $KUMA_PID 2>/dev/null; then
